@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Budakeszi tudástár teszt</title>
+<meta name="claude:search" content="Próbaoldal egy budakeszi helytörténeti és közéleti tudástárhoz. A polgármesterek idővonala 1990-től, választási adatok forrással, a képviselő-testület és a bizottságok nyilvános döntései, a helyi újság friss cikkei, egy kereső és egy kérdés-doboz, amely csak a tudástár tényeiből válaszol. Városi krónika, helyi közélet, önkormányzati határozatok.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f3e9e4);--soft:light-dark(#f7cfc4,#2e231e);--teal:light-dark(#0d7680,#5fc4cc);--claret:light-dark(#990f3d,#ff7a9c);--card:light-dark(#fff6f3,#251b17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-weight:800;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px}
+h2{font-weight:800;font-size:clamp(22px,3vw,30px);line-height:1.1;margin:0 0 14px}
+h3{font-weight:800;font-size:18px;margin:18px 0 4px}
+p{max-width:68ch}
+.note{font-size:14px;background:var(--soft);display:inline-block;padding:6px 10px;border-radius:6px}
+.tl{margin-top:26px}
+.axis,.row{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:12px;align-items:center}
+.row{padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.name{font-weight:600;font-size:15px}.name small{display:block;font-weight:400;font-size:13px;opacity:.8}
+.track{position:relative;height:30px}
+.bar{position:absolute;top:0;bottom:0;background:var(--teal);border-radius:4px;color:#fff;font-size:13px;display:flex;align-items:center;padding-inline:8px;white-space:nowrap;overflow:hidden}
+.bar.now{background:var(--claret)}
+@media(max-width:600px){.bar span{display:none}}
+.ticks{position:relative;height:20px;font-size:13px;opacity:.8}.ticks span{position:absolute;transform:translateX(-50%)}
+@media(max-width:600px){.axis,.row{grid-template-columns:minmax(0,1fr)}.axis div:first-child{display:none}}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-top:24px}
+.stat{background:var(--card);border-radius:10px;padding:16px 18px;border-top:4px solid var(--teal)}
+.stat.now{border-top-color:var(--claret)}
+.stat b{display:block;font-weight:800;font-size:clamp(40px,6vw,56px);line-height:1;font-variant-numeric:tabular-nums}
+.stat span{display:block;font-weight:600;margin-top:4px}.stat small{display:block;font-size:13px;opacity:.8;margin-top:2px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px}
+.panel{background:var(--card);border-radius:10px;padding:20px}
+label{font-weight:600;display:block;margin-bottom:6px}
+input,textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;padding:11px 12px;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--bg);color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+button{font:600 16px inherit;font-family:inherit;min-height:44px;padding:0 18px;border:0;border-radius:8px;background:var(--claret);color:#fff;cursor:pointer;margin-top:10px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+ul.list{list-style:none;padding:0;margin:8px 0 0}
+ul.list li{padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.src{font-size:13px;opacity:.85}.src a,ul.list a{color:var(--teal)}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:1px 7px;border-radius:5px;background:var(--soft);margin-inline-end:6px}
+.tag.new{background:var(--claret);color:#fff}
+.date{font-variant-numeric:tabular-nums;font-weight:600;margin-inline-end:6px}
+#answer{white-space:pre-wrap;margin-top:14px}
+#copybox{min-height:140px;margin-top:6px;font-size:14px}
+.more{font-size:14px;opacity:.85;margin-top:8px}
+.prog{display:grid;gap:14px;margin-top:6px}
+.prog .lab{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-weight:600;font-size:15px}
+.prog .num{font-variant-numeric:tabular-nums;font-weight:400}
+.prog .track{height:12px;border-radius:6px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:4px}
+.prog .fill{height:100%;background:var(--teal);border-radius:6px}
+.prog small{display:block;font-size:13px;opacity:.8;margin-top:3px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-top:18px;border-bottom:2px solid color-mix(in srgb,var(--ink) 15%,transparent)}
+.tabs button{margin:0;background:transparent;color:var(--ink);border-radius:8px 8px 0 0;padding:0 14px;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{border-bottom-color:var(--claret);color:var(--claret)}
+[role=tabpanel][hidden]{display:none}
+.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px;margin-top:10px}
+.src-card{background:var(--card);border-radius:10px;padding:14px 16px}
+.src-card h3{margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.src-card .about{font-size:14px;opacity:.85;margin:0 0 6px}
+.badge{flex:none;font-size:12px;font-weight:600;padding:2px 8px;border-radius:10px;background:var(--soft);white-space:nowrap}
+.badge.folyamatban{background:var(--teal);color:#fff}.badge.kesz{background:#2e7d4f;color:#fff}
+.planned-list{columns:2 260px;padding-left:18px;margin:6px 0 0}.planned-list li{margin-bottom:4px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin-bottom:6px}.filters label{margin:0;font-size:14px}
+.filters select,.filters input{width:auto;min-width:200px;padding:8px 10px}
+select{font:16px inherit;font-family:inherit;border-radius:8px;border:1px solid color-mix(in srgb,var(--ink) 30%,transparent);background:var(--bg);color:var(--ink)}
+</style>
+</head>
+<body>
+<header class="band" style="padding-bottom:0">
+<div class="wrap">
+<h1>Budakeszi tudástár</h1>
+<p>Budakeszi közéletének nyilvános forrásai egy helyen: a képviselő-testület és a bizottságok döntései és jegyzőkönyvei, a városi lap, választási adatok. Minden tény forrással.</p>
+<span class="note" id="updated">Betöltés…</span>
+<nav class="tabs" role="tablist" aria-label="Tartalom">
+<button role="tab" id="t-ask" aria-controls="p-ask" aria-selected="true">Kérdezz és keress</button>
+<button role="tab" id="t-dec" aria-controls="p-dec" aria-selected="false" tabindex="-1">Döntések</button>
+<button role="tab" id="t-facts" aria-controls="p-facts" aria-selected="false" tabindex="-1">Tények</button>
+<button role="tab" id="t-news" aria-controls="p-news" aria-selected="false" tabindex="-1">Hírmondó</button>
+<button role="tab" id="t-mayors" aria-controls="p-mayors" aria-selected="false" tabindex="-1">Polgármesterek</button>
+</nav>
+</div>
+</header>
+
+<div role="tabpanel" id="p-ask" aria-labelledby="t-ask">
+<section class="band">
+<div class="wrap grid2">
+<div class="panel">
+<h2>Kérdezz a tudástártól</h2>
+<div id="qa">
+<label for="q">Kérdés</label>
+<textarea id="q" placeholder="Pl. Mikor döntött a testület a Fenyő utcai forgalomlassító küszöbökről?"></textarea>
+<button id="ask" type="button">Kimásolom Claude-nak</button>
+<p class="src" id="qa-hint"></p>
+<div id="answer" aria-live="polite"></div>
+</div>
+</div>
+<div class="panel">
+<h2>Keresés</h2>
+<label for="s">Keresőszó (tények, döntések, Hírmondó)</label>
+<input id="s" type="search" placeholder="Pl. 1998, Fenyő utca, költségvetés">
+<div id="results"></div>
+</div>
+</div>
+</section>
+<section class="band" style="background:var(--soft)">
+<div class="wrap">
+<h2>Források és feldolgozás</h2>
+<p class="src">Mely forrásokból épül a tudástár, és hol tart a letöltésük és a feldolgozásuk. Éjszakánként frissül.</p>
+<div class="plan" id="plan"><p>Betöltés…</p></div>
+<h3>Tervezett források</h3>
+<ul class="planned-list" id="planned"></ul>
+</div>
+</section>
+</div>
+
+<div role="tabpanel" id="p-dec" aria-labelledby="t-dec" hidden>
+<section class="band"><div class="wrap">
+<h2>Döntések</h2>
+<p class="src" id="dec-note"></p>
+<div class="filters">
+<label>Testület <select id="dec-body"><option value="">mind</option></select></label>
+<label>Szűrés <input id="dec-q" type="search" placeholder="szó a címben vagy a szövegben"></label>
+</div>
+<p class="src" id="dec-count"></p>
+<ul class="list" id="latest"></ul>
+</div></section>
+</div>
+
+<div role="tabpanel" id="p-facts" aria-labelledby="t-facts" hidden>
+<section class="band"><div class="wrap">
+<h2>Tények</h2>
+<div class="filters">
+<label>Mutasd <select id="facts-kind"><option value="all">mind</option><option value="checked">csak ellenőrzött</option><option value="auto">automatikus</option></select></label>
+<label>Szűrés <input id="facts-q" type="search" placeholder="szó a tényben"></label>
+</div>
+<p class="src" id="facts-count"></p>
+<ul class="list" id="facts"></ul>
+</div></section>
+</div>
+
+<div role="tabpanel" id="p-news" aria-labelledby="t-news" hidden>
+<section class="band"><div class="wrap">
+<h2>Friss a Hírmondóban</h2>
+<ul class="list" id="news"></ul>
+</div></section>
+</div>
+
+<div role="tabpanel" id="p-mayors" aria-labelledby="t-mayors" hidden>
+<section class="band"><div class="wrap">
+<h2>Budakeszi polgármesterei 1990 óta</h2>
+<p id="lead"></p>
+<div class="stats" id="stats"></div>
+<div class="tl" id="tl"></div>
+</div></section>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+const KIND = {hat: 'határozat', jegy: 'jegyzőkönyv'};
+const year = new Date().getFullYear();
+let data = {facts: [], news: [], mayors: []}, decisions = [];
+
+const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const STOP = new Set('mikor miert hogyan hogy volt van lett lesz mit mi mik kik ki kit kinek mennyi hany melyik milyen hol honnan az egy es vagy de ami aki ahol amikor mert meg mar csak nem igen sok szerint ezt azt ennek annak ebben abban rol ról ra ban ben nak nek'.split(' '));
+// question words and fillers out; long words matched by their first 5 letters (Hungarian endings: utcai, utcában ...)
+const words = q => [...new Set(norm(q).split(/[^a-z0-9/]+/).filter(w => w.length > 2 && !STOP.has(w))
+  .map(w => w.length > 6 ? w.slice(0, 5) : w))];
+const seen = new Map();       // normalised text per string: 6,600 decisions with their full text are searched on every key
+const flat = s => { let t = seen.get(s); if (t === undefined) seen.set(s, t = norm(s)); return t; };
+const score = (text, ws) => { const t = flat(text); return ws.reduce((n, w) => n + (t.includes(w) ? 1 : 0), 0); };
+
+const factLi = f => `<li>${f.z ? '<span class="tag">zárt ülés</span>' : ''}${f.checked ? '' : '<span class="tag new">új, még nem ellenőrzött</span>'}${esc(f.t)}` +
+  `<div class="src">Forrás: <a href="${esc(f.u)}">${esc(f.s)}</a></div></li>`;
+const decLi = d => `<li><span class="date">${esc(d.d)}</span><span class="tag">${esc(d.b)}</span>${d.z ? '<span class="tag">zárt ülés</span>' : ''}` +
+  `${d.n ? esc(d.n) + ' ' : ''}${esc(KIND[d.k] || d.k)}: ${d.u ? `<a href="${esc(d.u)}">${esc(d.t)}</a>` : esc(d.t)}` +
+  (d.v ? `<div class="src">Szavazat: ${esc(d.v)}</div>` : '') +
+  (d.x ? `<details><summary>A döntés szövege</summary><p>${esc(d.x)}</p><div class="src">Gépi szövegfelismeréssel, a határozat dokumentumából; elírás előfordulhat.</div></details>` : '') + '</li>';
+const newsLi = n => `<li><span class="date">${esc(n.d)}</span><a href="${esc(n.u)}">${esc(n.t)}</a></li>`;
+
+function drawTop() {
+  const ms = data.mayors, first = ms[0], cur = ms.find(m => m.now) || ms[ms.length - 1];
+  const end = m => m.now ? year : m.b;
+  const past = ms.filter(m => !m.now), longest = past.reduce((a, m) => end(m) - m.a > end(a) - a.a ? m : a, past[0] || first);
+  $('lead').textContent = `${ms.length} polgármester ${year - first.a} év alatt. ${cur.n} ${cur.a} óta polgármester.`;
+  const stats = [
+    {b: ms.length, s: 'polgármester', m: `${first.a} óta`},
+    {b: year - first.a, s: 'év', m: `az első szabad helyhatósági választás (${first.a}) óta`},
+    {b: end(longest) - longest.a, s: `év – ${longest.n}`, m: `${longest.a}–${end(longest)}`},
+    {b: year - cur.a, s: `év – ${cur.n}`, m: `${cur.a} óta polgármester`, now: true}
+  ];
+  $('stats').innerHTML = stats.map(x => `<div class="stat${x.now ? ' now' : ''}"><b>${esc(x.b)}</b><span>${esc(x.s)}</span><small>${esc(x.m)}</small></div>`).join('');
+  const A = first.a, B = year, pct = y => (y - A) / (B - A) * 100;
+  const ticks = [];
+  for (let y = A; y <= B - 3; y += 8) ticks.push(`<span style="left:${pct(y)}%">${y}</span>`);
+  $('tl').innerHTML = `<div class="axis"><div></div><div class="ticks">${ticks.join('')}</div></div>` +
+    ms.map(m => `<div class="row"><div class="name">${esc(m.n)}<small><b>${m.a}–${m.now ? '' : m.b}</b> · ${esc(m.p)}</small></div>` +
+      `<div class="track"><div class="bar${m.now ? ' now' : ''}" style="left:${pct(m.a)}%;width:${pct(end(m)) - pct(m.a)}%" aria-hidden="true"><span>${m.a}–${m.now ? '' : m.b}</span></div></div></div>`).join('');
+  const c = data.counts || {};
+  $('updated').textContent = `Próbaoldal. Frissítve: ${String(data.updated || '').replace('T', ' ')} · ${c.facts_checked || 0} ellenőrzött és ${c.facts_auto || 0} automatikus tény · ${c.decisions || 0} testületi és bizottsági dokumentum, ebből ${c.decision_texts || 0} határozat a szövegével együtt`;
+  $('news').innerHTML = data.news.slice(0, 40).map(newsLi).join('') || '<li>Nincs adat.</li>';
+  drawPlan();
+  drawFacts();
+}
+
+const fmt = n => Number(n || 0).toLocaleString('hu-HU');
+function drawPlan() {
+  const rows = data.plan || [], live = rows.filter(r => !r.planned);
+  $('plan').innerHTML = live.map(r => `<div class="src-card"><h3><span>${esc(r.name)}</span><span class="badge ${r.stage === 'kész' ? 'kesz' : esc(r.stage)}">${esc(r.stage)}</span></h3>` +
+    `<p class="about">${esc(r.about)}</p><div class="prog">` + r.steps.map(p => {
+      if (!p.total) return `<div><div class="lab"><span>${esc(p.label)}</span><span class="num">még nem kezdődött</span></div></div>`;
+      const pc = Math.min(100, Math.round(p.done / p.total * 100));
+      return `<div><div class="lab"><span>${esc(p.label)}</span><span class="num">${fmt(p.done)} / ${fmt(p.total)} (${pc}%)</span></div>` +
+        `<div class="track" role="progressbar" aria-label="${esc(r.name + ': ' + p.label)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pc}"><div class="fill" style="width:${pc}%"></div></div></div>`;
+    }).join('') + '</div>' + (r.note ? `<p class="src">${esc(r.note)}</p>` : '') + '</div>').join('') || '<p>Nincs adat.</p>';
+  $('planned').innerHTML = rows.filter(r => r.planned).map(r => `<li><b>${esc(r.name)}</b> – ${esc(r.about)}</li>`).join('');
+}
+
+function drawFacts() {
+  const kind = $('facts-kind').value, ws = words($('facts-q').value);
+  const rows = data.facts.filter(f => (kind === 'all' || (kind === 'checked') === !!f.checked) && (!ws.length || score(f.t + ' ' + f.s, ws) === ws.length))
+    .sort((a, b) => String(b.d || '').localeCompare(String(a.d || '')));
+  $('facts-count').textContent = `${fmt(rows.length)} tény${rows.length > 200 ? ', az első 200 látszik (a legújabbak elöl)' : ''}`;
+  $('facts').innerHTML = rows.slice(0, 200).map(factLi).join('') || '<li>Nincs találat.</li>';
+}
+$('facts-kind').addEventListener('change', drawFacts);
+$('facts-q').addEventListener('input', drawFacts);
+
+function drawDecisions() {
+  const sel = $('dec-body');
+  if (sel.options.length === 1) {
+    const bodies = [...new Set(decisions.map(d => d.b))].sort((a, b) => (b === 'Képviselő-testület') - (a === 'Képviselő-testület') || a.localeCompare(b, 'hu'));
+    sel.insertAdjacentHTML('beforeend', bodies.map(b => `<option>${esc(b)}</option>`).join(''));
+  }
+  const body = sel.value, ws = words($('dec-q').value);
+  const rows = decisions.filter(d => (!body || d.b === body) && (ws.length ? score(d.t + ' ' + d.n + ' ' + (d.x || ''), ws) === ws.length : d.k === 'hat'));
+  $('dec-count').textContent = `${fmt(rows.length)} ${ws.length ? 'találat' : 'határozat'}${rows.length > 100 ? ', az első 100 látszik (a legújabbak elöl)' : ''}`;
+  $('latest').innerHTML = rows.slice(0, 100).map(decLi).join('') || '<li>Nincs találat.</li>';
+  $('dec-note').innerHTML = `A képviselő-testület és a bizottságok határozatai és jegyzőkönyvei 2021 óta a <a href="${esc(data.mikrodat)}">MikroDat</a> rendszerből, 2006–2020 között a régi városházi honlapról; a zárt ülések döntései „zárt ülés” jelöléssel.`;
+}
+$('dec-body').addEventListener('change', drawDecisions);
+$('dec-q').addEventListener('input', drawDecisions);
+
+// tabs: the hash keeps the open tab on reload and makes it linkable (#dontesek ...)
+const TABS = {ask: '', dec: 'dontesek', facts: 'tenyek', news: 'hirmondo', mayors: 'polgarmesterek'};
+const tabs = [...document.querySelectorAll('[role=tab]')];
+function openTab(btn, focus) {
+  tabs.forEach(t => { const on = t === btn; t.setAttribute('aria-selected', on); t.tabIndex = on ? 0 : -1; $(t.getAttribute('aria-controls')).hidden = !on; });
+  if (focus) btn.focus();
+  const h = TABS[btn.id.slice(2)];
+  history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => openTab(t));
+  t.addEventListener('keydown', e => {
+    const k = {ArrowRight: 1, ArrowLeft: -1}[e.key];
+    if (k) { e.preventDefault(); openTab(tabs[(i + k + tabs.length) % tabs.length], true); }
+  });
+});
+const start = Object.keys(TABS).find(k => TABS[k] && '#' + TABS[k] === location.hash);
+if (start) openTab($('t-' + start));
+
+function search(q) {
+  const ws = words(q);
+  if (!ws.length) { $('results').innerHTML = ''; return; }
+  const need = Math.max(1, Math.ceil(ws.length / 2));     // best matches first, not only rows with every word
+  const top = (rows, text, n) => rows.map(r => [score(text(r), ws), r]).filter(x => x[0] >= need)
+    .sort((a, b) => b[0] - a[0] || String(b[1].d).localeCompare(String(a[1].d))).slice(0, n).map(x => x[1]);
+  const f = top(data.facts, r => r.t + ' ' + r.s + ' ' + r.d, 30);
+  const d = top(decisions, r => r.t + ' ' + r.n + ' ' + r.b + ' ' + r.d + ' ' + (r.x || ''), 30);
+  const n = top(data.news, r => r.t + ' ' + r.d, 15);
+  const part = (title, rows, li) => rows.length ? `<h3>${title}</h3><ul class="list">${rows.map(li).join('')}</ul>` : '';
+  $('results').innerHTML = (part('Tények', f, factLi) + part('Döntések', d, decLi) + part('Hírmondó', n, newsLi)) || '<p>Nincs találat.</p>';
+}
+$('s').addEventListener('input', e => search(e.target.value));
+// "Ask Claude about this page" in a chat reads the page as Markdown: hand over every fact and decision, not just the
+// rows on screen, so Claude in the chat can answer from all of them.
+addEventListener('claude:export', e => e.detail.setRows('#results',
+  data.facts.map(f => ({'Típus': 'tény', 'Dátum': f.d, 'Szöveg': f.t, 'Forrás': f.s, 'Link': f.u,
+    'Megjegyzés': [f.checked ? 'ellenőrzött' : 'automatikus, nem ellenőrzött', f.z ? 'zárt ülés' : ''].filter(Boolean).join(', ')}))
+  .concat(decisions.map(d => ({'Típus': KIND[d.k] || d.k, 'Dátum': d.d, 'Szöveg': `${d.b}${d.n ? ', ' + d.n : ''}: ${d.t}${d.v ? ' (' + d.v + ')' : ''}${d.x ? ' – ' + d.x : ''}`,
+    'Forrás': d.o ? 'régi városházi honlap' : 'MikroDat', 'Link': d.u, 'Megjegyzés': d.z ? 'zárt ülés' : ''})))
+  .concat(data.news.map(n => ({'Típus': 'Hírmondó-cikk', 'Dátum': n.d, 'Szöveg': n.t, 'Forrás': 'Budakeszi Hírmondó', 'Link': n.u, 'Megjegyzés': ''})))));
+
+const ask = $('ask'), out = $('answer'), q = $('q'), hint = $('qa-hint');
+// The page's own Claude (sample) answers only for the page's owner; everyone else gets the same question with the
+// matching sources copied for a Claude chat of their own (free accounts too).
+let sample = null;
+const copyMode = () => {
+  sample = null; ask.textContent = 'Kimásolom Claude-nak';
+  hint.textContent = 'A gomb kimásolja a kérdést a tudástár hozzá illő tényeivel és döntéseivel együtt. Utána nyiss egy új Claude-beszélgetést (claude.ai vagy a Claude-alkalmazás, ingyenes fiókkal is), és illeszd be. A válasz csak ezekből a forrásokból készül, forrásszámokkal.';
+};
+copyMode();
+const ready = window.claude?.use ? window.claude.use('sample') : Promise.resolve(null);
+ready.then(sm => {
+  if (!sm) return;
+  sample = sm; ask.textContent = 'Kérdezem';
+  hint.textContent = 'A válasz csak a tudástár tényeiből és a képviselő-testület döntéseiből készül, forrásszámokkal. Ha valamiről nincs adat, ezt mondja meg.';
+}).catch(() => {});
+function buildPrompt(question) {
+  const ws = words(question);
+  const rank = (rows, text, n) => rows.map(r => [score(text(r), ws), r]).filter(x => x[0] > 0)
+    .sort((a, b) => b[0] - a[0]).slice(0, n).map(x => x[1]);
+  const facts = data.facts.filter(f => f.checked && !/szavazat;/.test(f.t)).concat(
+    rank(data.facts.filter(f => f.checked && /szavazat;/.test(f.t)), r => r.t, 25),
+    rank(data.facts.filter(f => !f.checked), r => r.t, 60));
+  const decs = rank(decisions, r => r.t + ' ' + r.n + ' ' + r.b + ' ' + (r.x || ''), 40);
+  const src = facts.map(f => `${f.t} (Forrás: ${f.s}${f.checked ? '' : ', automatikusan kigyűjtve, nem ellenőrzött'}${f.z ? ', zárt ülés' : ''}${f.u ? ', ' + f.u : ''})`)
+    .concat(decs.map(d => `${d.d}: ${d.b}${d.z ? ' (zárt ülés)' : ''}, ${d.n ? d.n + ' ' : ''}${KIND[d.k] || d.k}: ${d.t}${d.v ? '; szavazat: ' + d.v : ''}${d.x ? '; szövege (gépi olvasás): ' + d.x.slice(0, 500) : ''}${d.u ? ' (' + d.u + ')' : ''}`));
+  return 'Egy budakeszi közéleti tudástár kérdés-doboza vagy. Csak az alábbi számozott forrásokból válaszolj, magyarul, ' +
+    'semlegesen és röviden. Minden állítás után tedd szögletes zárójelbe a felhasznált forrás számát, pl. [3]. Ha egy forrás ' +
+    'nem ellenőrzött, ezt jelezd. Ha a források nem adnak választ, írd: "Erről még nincs adat a tudástárban." Ne találj ki ' +
+    'semmit, ne használj más tudást.\n\nForrások:\n' + src.map((t, i) => `[${i + 1}] ${t}`).join('\n') + '\n\nKérdés: ' + question;
+}
+ask.addEventListener('click', async () => {
+  const question = q.value.trim();
+  if (!question) { q.focus(); return; }
+  const prompt = buildPrompt(question);
+  if (!sample) {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      out.innerHTML = 'Kimásoltam. Nyiss egy új beszélgetést: <a href="https://claude.ai/new">claude.ai/new</a>, és illeszd be (Ctrl+V / hosszan nyomva: Beillesztés).';
+    } catch (e) {
+      out.innerHTML = '<label for="copybox">Másold ki innen, majd illeszd be egy új Claude-beszélgetésbe (<a href="https://claude.ai/new">claude.ai/new</a>):</label><textarea id="copybox" readonly></textarea>';
+      const box = $('copybox'); box.value = prompt; box.focus(); box.select();
+    }
+    return;
+  }
+  ask.disabled = true; out.textContent = 'Gondolkodom…';
+  try {
+    const r = await sample(prompt, {modelTier: 'default', onText: ({text}) => { out.textContent = text; }});
+    out.textContent = r.text;
+  } catch (e) {
+    if (e && e.code === 'not_granted') { copyMode(); out.textContent = 'Itt nem tudok közvetlenül válaszolni; a gombbal kimásolhatod a kérdést Claude-nak.'; }
+    else out.textContent = e && e.code === 'rate_limited' ? 'Most túl sok a kérdés, próbáld újra kicsit később.' : 'Nem sikerült választ kapni. Próbáld újra.';
+  } finally { ask.disabled = false; }
+});
+
+fetch('data.json').then(r => r.json()).then(d => { data = d; drawTop(); search($('s').value); })
+  .catch(() => { $('updated').textContent = 'Az adatok most nem tölthetők be.'; });
+fetch('decisions.json').then(r => r.json()).then(d => { decisions = d; drawDecisions(); if ($('s').value) search($('s').value); })
+  .catch(() => { $('latest').innerHTML = '<li>A döntések most nem tölthetők be.</li>'; });
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
